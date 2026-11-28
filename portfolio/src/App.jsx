@@ -9,7 +9,6 @@ import Credentials from './components/Credentials';
 import Contact from './components/Contact';
 import HelpTerminal from './components/HelpTerminal';
 import LoadingScreen from './components/LoadingScreen';
-import IntroScreen from './components/IntroScreen';
 import Footer from './components/Footer';
 import ScrollHighlight from './components/ScrollHighlight';
 import CustomCursor from './components/CustomCursor';
@@ -19,13 +18,10 @@ import CopyFeedback from './components/CopyFeedback';
 import ExternalLinkModal from './components/ExternalLinkModal';
 import ScrollProgress from './components/ScrollProgress';
 import NeuralBackground from './components/NeuralBackground';
-import AIAssistantWidget from './components/AIAssistantWidget'; // Added Import
+import AIAssistantWidget from './components/AIAssistantWidget';
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
-  const [showIntro, setShowIntro] = useState(true);
-  const [isSlidingUp, setIsSlidingUp] = useState(false);
-  const [startTerminalTyping, setStartTerminalTyping] = useState(false);
   const [darkMode, setDarkMode] = useState(true);
 
   // Navigation & Scanner State
@@ -71,16 +67,6 @@ function App() {
     }
   };
 
-  const handleProceedFromIntro = () => {
-    setIsSlidingUp(true);
-    setTimeout(() => {
-      setShowIntro(false);
-      setIsSlidingUp(false);
-      setStartTerminalTyping(true);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 800);
-  };
-
   // Extracts page rendering logic so we can render the old and new page simultaneously during a scan
   const renderPageContent = (pageToRender) => {
     switch (pageToRender) {
@@ -97,7 +83,7 @@ function App() {
             <HeroTerminal
               darkMode={darkMode}
               onContactClick={() => handleNavigate('contact')}
-              startTyping={startTerminalTyping}
+              startTyping={true}
             />
 
             <div id="techstack" className="w-full">
@@ -164,15 +150,10 @@ function App() {
       `}</style>
 
       <CustomCursor darkMode={darkMode} />
-
-      {/* ADDED NEURAL BACKGROUND */}
       <NeuralBackground darkMode={darkMode} />
-
       <ScrollProgress darkMode={darkMode} />
       <CopyFeedback darkMode={darkMode} />
       <ExternalLinkModal darkMode={darkMode} />
-
-      {/* Added the AI Assistant Widget */}
       <AIAssistantWidget darkMode={darkMode} />
 
       <CommandPalette
@@ -181,17 +162,6 @@ function App() {
         onToggleTheme={() => setDarkMode(!darkMode)}
       />
 
-      {showIntro && (
-        <div
-          className={`fixed inset-0 z-50 transition-transform duration-800 ease-in-out ${
-            isSlidingUp ? '-translate-y-full' : 'translate-y-0'
-          }`}
-        >
-          <IntroScreen onProceed={handleProceedFromIntro} darkMode={darkMode} />
-        </div>
-      )}
-
-      {/* MODIFIED: Added `relative z-10` and changed backgrounds to `bg-transparent` */}
       <div
         className={`min-h-screen w-full font-mono transition-colors duration-500 relative z-10 ${
           darkMode ? 'bg-transparent text-neutral-100' : 'bg-transparent text-neutral-900'
@@ -208,7 +178,6 @@ function App() {
 
           {/* Scanner Container */}
           <div className="relative w-full min-h-[50vh]">
-
             {/* The Old Page (Dimmed, grayscale, frozen in background) */}
             {isScanning && prevPage && (
               <div className="absolute top-0 left-0 w-full h-full overflow-hidden opacity-30 grayscale pointer-events-none">
@@ -225,13 +194,12 @@ function App() {
             {isScanning && (
               <div
                 className={`absolute left-0 right-0 h-[2px] z-[100] animate-[laserDown_0.8s_ease-in-out_forwards] pointer-events-none ${
-                  darkMode 
-                    ? 'bg-emerald-400 shadow-[0_0_20px_5px_rgba(52,211,153,1)]' 
+                  darkMode
+                    ? 'bg-emerald-400 shadow-[0_0_20px_5px_rgba(52,211,153,1)]'
                     : 'bg-emerald-500 shadow-[0_0_20px_5px_rgba(16,185,129,1)]'
                 }`}
               />
             )}
-
           </div>
         </main>
       </div>
