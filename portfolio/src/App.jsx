@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
+import HeroTerminal from './components/HeroTerminal';
 import TechStack from './components/TechStack';
 import Coursework from './components/Coursework';
 import Experience from './components/Experience';
@@ -18,12 +19,13 @@ import CopyFeedback from './components/CopyFeedback';
 import ExternalLinkModal from './components/ExternalLinkModal';
 import ScrollProgress from './components/ScrollProgress';
 import NeuralBackground from './components/NeuralBackground';
-import AIAssistantWidget from './components/AIAssistantWidget';
+import AIAssistantWidget from './components/AIAssistantWidget'; // Added Import
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [showIntro, setShowIntro] = useState(true);
   const [isSlidingUp, setIsSlidingUp] = useState(false);
+  const [startTerminalTyping, setStartTerminalTyping] = useState(false);
   const [darkMode, setDarkMode] = useState(true);
 
   // Navigation & Scanner State
@@ -74,6 +76,7 @@ function App() {
     setTimeout(() => {
       setShowIntro(false);
       setIsSlidingUp(false);
+      setStartTerminalTyping(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }, 800);
   };
@@ -91,6 +94,12 @@ function App() {
       default:
         return (
           <div className="flex flex-col items-center gap-12 w-full">
+            <HeroTerminal
+              darkMode={darkMode}
+              onContactClick={() => handleNavigate('contact')}
+              startTyping={startTerminalTyping}
+            />
+
             <div id="techstack" className="w-full">
               <ScrollHighlight darkMode={darkMode}>
                 <TechStack darkMode={darkMode} />
@@ -155,10 +164,15 @@ function App() {
       `}</style>
 
       <CustomCursor darkMode={darkMode} />
+
+      {/* ADDED NEURAL BACKGROUND */}
       <NeuralBackground darkMode={darkMode} />
+
       <ScrollProgress darkMode={darkMode} />
       <CopyFeedback darkMode={darkMode} />
       <ExternalLinkModal darkMode={darkMode} />
+
+      {/* Added the AI Assistant Widget */}
       <AIAssistantWidget darkMode={darkMode} />
 
       <CommandPalette
@@ -177,6 +191,7 @@ function App() {
         </div>
       )}
 
+      {/* MODIFIED: Added `relative z-10` and changed backgrounds to `bg-transparent` */}
       <div
         className={`min-h-screen w-full font-mono transition-colors duration-500 relative z-10 ${
           darkMode ? 'bg-transparent text-neutral-100' : 'bg-transparent text-neutral-900'
@@ -193,6 +208,7 @@ function App() {
 
           {/* Scanner Container */}
           <div className="relative w-full min-h-[50vh]">
+
             {/* The Old Page (Dimmed, grayscale, frozen in background) */}
             {isScanning && prevPage && (
               <div className="absolute top-0 left-0 w-full h-full overflow-hidden opacity-30 grayscale pointer-events-none">
@@ -209,12 +225,13 @@ function App() {
             {isScanning && (
               <div
                 className={`absolute left-0 right-0 h-[2px] z-[100] animate-[laserDown_0.8s_ease-in-out_forwards] pointer-events-none ${
-                  darkMode
-                    ? 'bg-emerald-400 shadow-[0_0_20px_5px_rgba(52,211,153,1)]'
+                  darkMode 
+                    ? 'bg-emerald-400 shadow-[0_0_20px_5px_rgba(52,211,153,1)]' 
                     : 'bg-emerald-500 shadow-[0_0_20px_5px_rgba(16,185,129,1)]'
                 }`}
               />
             )}
+
           </div>
         </main>
       </div>
