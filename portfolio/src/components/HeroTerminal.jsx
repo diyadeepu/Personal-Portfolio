@@ -28,15 +28,15 @@ export default function HeroTerminal({ onContactClick, darkMode, startTyping }) 
   return (
     <section className="w-full max-w-5xl font-mono">
       <div
-        className={`border rounded-xl p-6 sm:p-8 shadow-2xl backdrop-blur-md transition-colors duration-500 ${
+        className={`border rounded-xl p-6 sm:p-8 backdrop-blur-md transition-colors duration-500 ${
           darkMode
-            ? 'bg-black/65 border-neutral-800/80 text-white'
-            : 'bg-white/65 border-neutral-300/80 text-neutral-900'
+            ? 'bg-neutral-900/30 border-white/10 text-white shadow-[0_8px_32px_rgba(0,0,0,0.4),inset_0_1px_0_0_rgba(255,255,255,0.08)]'
+            : 'bg-white/40 border-neutral-300/70 text-neutral-900 shadow-[0_8px_32px_rgba(0,0,0,0.08),inset_0_1px_0_0_rgba(255,255,255,0.6)]'
         }`}
       >
         <div
           className={`flex items-center gap-2 border-b pb-4 mb-6 ${
-            darkMode ? 'border-neutral-800/80' : 'border-neutral-200/80'
+            darkMode ? 'border-white/10' : 'border-neutral-200/80'
           }`}
         >
           <span className="h-3 w-3 rounded-full bg-red-500/80 inline-block" />
