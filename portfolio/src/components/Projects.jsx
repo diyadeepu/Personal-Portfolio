@@ -1,9 +1,25 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import ScrambleText from './ScrambleText';
 import GlowCard from './GlowCard';
 
-// 1. Updated Data with the new Human-in-the-Loop Drone Simulation
+// 1. Updated Data with the Drone Demo Video
 const projects = [
+  {
+    title: 'Human-Guided Autonomous Drone Search System',
+    dates: 'Sep 2026 – Present',
+    desc: 'Software system simulating an autonomous search-and-rescue drone that dynamically adapts its pathfinding based on real-time human operator guidance.',
+    tech: ['Human-in-the-Loop (HITL)', 'Telemetry UX', 'Algorithmic Pathfinding', 'State Management'],
+    github: null,
+    video: '/Personal-Portfolio/videos/drone-demo.mp4',
+    prd: {
+      problem: 'Search missions require autonomous drones that can dynamically adapt their search plans based on real-time intelligence from human operators.',
+      user: 'Search-and-rescue operators who need to provide high-level guidance without micro-managing drone flight controls.',
+      metrics: 'End-to-end mission completion, successful obstacle avoidance, and rapid adaptation to new operator waypoints.',
+      outOfScope: 'Physical hardware integration, advanced computer-vision person detection (simulated via proximity).',
+      gtm: 'Deliver an MVP demonstrating the core end-to-end autonomous search loop with manual operator override.',
+      techStack: 'Python, PyBullet, OpenStreetMap, Operator Guidance Control Panel / UI.'
+    }
+  },
   {
     title: 'Electable',
     dates: 'May 2026',
@@ -44,22 +60,6 @@ const projects = [
     github: null,
     video: null,
   },
-  {
-    title: 'Human-Guided Autonomous Drone Search System',
-    dates: 'Sep 2026 – Present',
-    desc: 'Software system simulating an autonomous search-and-rescue drone that dynamically adapts its pathfinding based on real-time human operator guidance.',
-    tech: ['Autonomous Systems', 'Pathfinding', 'LIDAR Sim', 'System Architecture'],
-    github: null,
-    video: null,
-    prd: {
-      problem: 'Search missions require autonomous drones that can dynamically adapt their search plans based on real-time intelligence from human operators.',
-      user: 'Search-and-rescue operators who need to provide high-level guidance without micro-managing drone flight controls.',
-      metrics: 'End-to-end mission completion, successful obstacle avoidance, and rapid adaptation to new operator waypoints.',
-      outOfScope: 'Physical hardware integration, advanced computer-vision person detection (simulated via proximity).',
-      gtm: 'Deliver an MVP demonstrating the core end-to-end autonomous search loop with manual operator override.',
-      techStack: 'Simulation Environment, Ray-cast obstacle detection, Pathfinding logic, and a UI presentation layer.'
-    }
-  },
 ];
 
 // 2. The 3D CSS Rubik's Cube Component (SMOOTHED + RADAR GRID)
@@ -78,7 +78,6 @@ function PRDCubeModal({ project, darkMode, onClose }) {
     if (!isDragging) return;
     const deltaX = e.clientX - dragStart.current.x;
     const deltaY = e.clientY - dragStart.current.y;
-    // Lower multiplier (0.3) for heavier, smoother rotation feel
     setRotation(prev => ({ x: prev.x - deltaY * 0.3, y: prev.y + deltaX * 0.3 }));
     dragStart.current = { x: e.clientX, y: e.clientY };
   };
@@ -112,28 +111,23 @@ function PRDCubeModal({ project, darkMode, onClose }) {
 
   return (
     <div className="fixed inset-0 z-[100000] flex items-center justify-center p-4 overflow-hidden animate-in fade-in duration-300">
-
-      {/* 3. The Blueprint Radar Grid Background */}
       <div className={`absolute inset-0 z-0 ${darkMode ? 'bg-[#020504]' : 'bg-[#f0fdf4]'}`}>
-        {/* Grid Lines */}
         <div
           className="absolute inset-0 bg-[linear-gradient(to_right,var(--grid-color)_1px,transparent_1px),linear-gradient(to_bottom,var(--grid-color)_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_80%_80%_at_50%_50%,#000_40%,transparent_100%)]"
           style={{ '--grid-color': darkMode ? 'rgba(16, 185, 129, 0.15)' : 'rgba(16, 185, 129, 0.3)' }}
         />
-        {/* Sweeping Radar Scanner */}
         <div className="absolute top-1/2 left-1/2 w-[150vmax] h-[150vmax] -translate-x-1/2 -translate-y-1/2 pointer-events-none [mask-image:radial-gradient(circle_at_center,black_10%,transparent_40%)]">
-           <div
-             className="w-full h-full animate-[spin_6s_linear_infinite] rounded-full"
-             style={{ background: `conic-gradient(from 0deg, transparent 75%, ${darkMode ? 'rgba(16, 185, 129, 0.4)' : 'rgba(16, 185, 129, 0.3)'} 100%)` }}
-           />
+          <div
+            className="w-full h-full animate-[spin_6s_linear_infinite] rounded-full"
+            style={{ background: `conic-gradient(from 0deg, transparent 75%, ${darkMode ? 'rgba(16, 185, 129, 0.4)' : 'rgba(16, 185, 129, 0.3)'} 100%)` }}
+          />
         </div>
       </div>
 
-      {/* HUD Header & Close Button */}
       <div className="absolute top-6 left-6 right-6 flex justify-between items-center z-50 pointer-events-none">
         <div className={`text-xs font-bold ${darkMode ? 'text-emerald-400' : 'text-emerald-600'}`}>
           $ render --3D prd_{project.title.toLowerCase().replace(/\s+/g, '_')}
-          <br/>
+          <br />
           <span className="text-[10px] opacity-70 mt-1 block">
             &gt; click and drag to rotate the product spec cube
           </span>
@@ -148,7 +142,6 @@ function PRDCubeModal({ project, darkMode, onClose }) {
         </button>
       </div>
 
-      {/* 3D Scene Container */}
       <div
         className="relative w-72 h-72 cursor-grab active:cursor-grabbing touch-none z-10"
         style={{ perspective: '1000px' }}
@@ -162,7 +155,6 @@ function PRDCubeModal({ project, darkMode, onClose }) {
           style={{
             transformStyle: 'preserve-3d',
             transform: `rotateX(${rotation.x}deg) rotateY(${rotation.y}deg)`,
-            // SMOOTHING FIX: Adds micro-interpolations between mouse frames
             transition: isDragging ? 'transform 0.1s cubic-bezier(0.33, 1, 0.68, 1)' : 'transform 0.6s cubic-bezier(0.25, 1, 0.5, 1)'
           }}
         >
@@ -181,6 +173,35 @@ function PRDCubeModal({ project, darkMode, onClose }) {
 export default function Projects({ darkMode }) {
   const [activeProject, setActiveProject] = useState(null);
   const [activeCubeProject, setActiveCubeProject] = useState(null);
+  const [fullscreenProject, setFullscreenProject] = useState(null);
+  const hoverTimeoutRef = useRef(null);
+
+  // Close fullscreen video on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setFullscreenProject(null);
+    };
+    if (fullscreenProject) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [fullscreenProject]);
+
+  const handlePreviewEnter = (project) => {
+    if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+    if (project?.video) setActiveProject(project);
+  };
+
+  const handlePreviewLeave = () => {
+    hoverTimeoutRef.current = setTimeout(() => {
+      setActiveProject(null);
+    }, 250);
+  };
+
+  const openFullscreen = (project) => {
+    setActiveProject(null);
+    setFullscreenProject(project);
+  };
 
   return (
     <section className="w-full max-w-5xl font-mono relative">
@@ -199,8 +220,8 @@ export default function Projects({ darkMode }) {
           <GlowCard
             key={project.title}
             darkMode={darkMode}
-            onMouseEnter={() => project.video && setActiveProject(project)}
-            onMouseLeave={() => setActiveProject(null)}
+            onMouseEnter={() => handlePreviewEnter(project)}
+            onMouseLeave={handlePreviewLeave}
             className={`border rounded-xl p-6 transition-all flex flex-col justify-between ${
               darkMode
                 ? 'bg-black border-neutral-800 hover:border-emerald-500/50 shadow-lg'
@@ -218,21 +239,24 @@ export default function Projects({ darkMode }) {
                   <span>{project.title}</span>
                 </div>
 
-                {/* Stacked Action Buttons Container (Vertical Layout) */}
-                <div className="flex flex-col items-end gap-2 z-20 h-[60px]">
+                {/* Stacked Action Buttons Container */}
+                <div className="flex flex-col items-end gap-2 z-20 min-h-[60px]">
                   {project.video && (
-                    <span
-                      className={`text-[10px] border px-2 py-0.5 rounded font-semibold ${
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openFullscreen(project);
+                      }}
+                      className={`text-[10px] border px-2 py-0.5 rounded font-semibold cursor-none transition-colors ${
                         darkMode
-                          ? 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10'
-                          : 'text-emerald-700 border-emerald-300 bg-emerald-50'
+                          ? 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500 hover:text-black'
+                          : 'text-emerald-700 border-emerald-300 bg-emerald-50 hover:bg-emerald-600 hover:text-white'
                       }`}
                     >
-                      [hover preview]
-                    </span>
+                      [hover / ⤢ fullscreen]
+                    </button>
                   )}
 
-                  {/* 3D Cube PRD Button Bouncing Below */}
                   {project.prd && (
                     <button
                       onClick={(e) => {
@@ -240,8 +264,8 @@ export default function Projects({ darkMode }) {
                         setActiveCubeProject(project);
                       }}
                       className={`text-[10px] border px-2 py-0.5 rounded font-bold cursor-none transition-all duration-200 animate-[bounce_1.5s_infinite] hover:animate-none ${
-                        darkMode 
-                          ? 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500 hover:text-black hover:border-emerald-500' 
+                        darkMode
+                          ? 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500 hover:text-black hover:border-emerald-500'
                           : 'text-emerald-700 border-emerald-300 bg-emerald-50 hover:bg-emerald-600 hover:text-white hover:border-emerald-600'
                       }`}
                     >
@@ -251,7 +275,6 @@ export default function Projects({ darkMode }) {
                 </div>
               </div>
 
-              {/* Standard Project Details */}
               <div className="min-h-[80px]">
                 <p
                   className={`text-xs mb-3 ml-6 ${
@@ -315,7 +338,7 @@ export default function Projects({ darkMode }) {
         ))}
       </div>
 
-      {/* --- RENDER THE 3D CUBE MODAL --- */}
+      {/* --- 3D CUBE MODAL --- */}
       {activeCubeProject && (
         <PRDCubeModal
           project={activeCubeProject}
@@ -324,13 +347,17 @@ export default function Projects({ darkMode }) {
         />
       )}
 
-      {/* Expanded High-Resolution Preview Modal (Fixed Corner) */}
-      {activeProject?.video && (
+      {/* --- HOVER PREVIEW MODAL (Fixed Corner, Interactive) --- */}
+      {activeProject?.video && !fullscreenProject && (
         <div
-          className={`fixed bottom-6 right-6 z-50 w-[calc(100vw-3rem)] sm:w-[32rem] md:w-[36rem] max-w-[95vw] border rounded-xl p-4 shadow-2xl backdrop-blur-md transition-all pointer-events-none ${
+          onMouseEnter={() => {
+            if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+          }}
+          onMouseLeave={handlePreviewLeave}
+          className={`fixed bottom-6 right-6 z-50 w-[calc(100vw-3rem)] sm:w-[32rem] md:w-[36rem] max-w-[95vw] border rounded-xl p-4 shadow-2xl backdrop-blur-md transition-all ${
             darkMode
-              ? 'bg-black border-emerald-500/60'
-              : 'bg-white border-emerald-600/60 shadow-2xl'
+              ? 'bg-black/95 border-emerald-500/60'
+              : 'bg-white/95 border-emerald-600/60'
           }`}
         >
           <div
@@ -339,27 +366,30 @@ export default function Projects({ darkMode }) {
             }`}
           >
             <span
-              className={`text-xs font-bold ${
+              className={`text-xs font-bold truncate mr-2 ${
                 darkMode ? 'text-emerald-400' : 'text-emerald-600'
               }`}
             >
               $ preview --{activeProject.title.toLowerCase().replace(/\s+/g, '-')}
             </span>
-            {activeProject.github && (
-              <span
-                className={`text-xs border px-2 py-1 rounded font-bold transition-colors ${
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                onClick={() => openFullscreen(activeProject)}
+                className={`text-xs border px-2 py-1 rounded font-bold cursor-none transition-colors ${
                   darkMode
-                    ? 'text-white bg-emerald-500/20 border-emerald-500/40'
-                    : 'text-emerald-800 bg-emerald-100 border-emerald-300'
+                    ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/40 hover:bg-emerald-500 hover:text-black'
+                    : 'text-emerald-800 bg-emerald-100 border-emerald-300 hover:bg-emerald-600 hover:text-white'
                 }`}
               >
-                GitHub Repo ↗
-              </span>
-            )}
+                [ ⤢ fullscreen ]
+              </button>
+            </div>
           </div>
 
           <div
-            className={`overflow-hidden rounded-lg border aspect-video flex items-center justify-center ${
+            onClick={() => openFullscreen(activeProject)}
+            className={`overflow-hidden rounded-lg border aspect-video flex items-center justify-center cursor-none ${
               darkMode ? 'border-neutral-800 bg-neutral-950' : 'border-neutral-300 bg-neutral-100'
             }`}
           >
@@ -371,6 +401,55 @@ export default function Projects({ darkMode }) {
               playsInline
               className="w-full h-full object-cover"
             />
+          </div>
+        </div>
+      )}
+
+      {/* --- FULLSCREEN VIDEO MODAL --- */}
+      {fullscreenProject?.video && (
+        <div
+          onClick={() => setFullscreenProject(null)}
+          className="fixed inset-0 z-[100000] bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-8 animate-in fade-in duration-200"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full max-w-6xl border rounded-xl p-4 sm:p-6 shadow-2xl ${
+              darkMode ? 'bg-[#050505] border-emerald-500/50' : 'bg-white border-emerald-600/50'
+            }`}
+          >
+            <div
+              className={`flex items-center justify-between pb-4 mb-4 border-b ${
+                darkMode ? 'border-neutral-800' : 'border-neutral-200'
+              }`}
+            >
+              <span
+                className={`text-xs sm:text-sm font-bold truncate mr-4 ${
+                  darkMode ? 'text-emerald-400' : 'text-emerald-600'
+                }`}
+              >
+                $ play --fullscreen {fullscreenProject.title.toLowerCase().replace(/\s+/g, '_')}
+              </span>
+              <button
+                onClick={() => setFullscreenProject(null)}
+                className={`text-xs border px-3 py-1.5 rounded font-bold cursor-none transition-colors shrink-0 ${
+                  darkMode
+                    ? 'text-emerald-400 border-emerald-500/50 hover:bg-emerald-500 hover:text-black'
+                    : 'text-emerald-700 border-emerald-600/50 hover:bg-emerald-600 hover:text-white'
+                }`}
+              >
+                [x] exit_fullscreen
+              </button>
+            </div>
+
+            <div className="w-full aspect-video rounded-lg overflow-hidden bg-black border border-neutral-800">
+              <video
+                src={fullscreenProject.video}
+                controls
+                autoPlay
+                playsInline
+                className="w-full h-full object-contain"
+              />
+            </div>
           </div>
         </div>
       )}
