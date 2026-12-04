@@ -8,7 +8,7 @@ const projects = [
     title: 'Human-Guided Autonomous Drone Search System',
     dates: 'Sep 2026 – Present',
     desc: 'Software system simulating an autonomous search-and-rescue drone that dynamically adapts its pathfinding based on real-time human operator guidance.',
-    tech: ['Human-in-the-Loop (HITL)', 'Telemetry UX', 'Algorithmic Pathfinding', 'State Management'],
+    tech: ['Human-in-the-Loop (HITL)', 'Python', 'PyBullet', 'OpenStreetMap', 'Operator Guidance Control Panel / UI'],
     github: null,
     video: '/Personal-Portfolio/videos/drone-demo.mp4',
     prd: {
