@@ -9,7 +9,7 @@ const projects = [
     dates: 'Sep 2026 – Present',
     desc: 'Software system simulating an autonomous search-and-rescue drone that dynamically adapts its pathfinding based on real-time human operator guidance.',
     tech: ['Human-in-the-Loop (HITL)', 'Python', 'PyBullet', 'OpenStreetMap', 'Operator Guidance Control Panel / UI'],
-    github: null,
+    github: 'https://github.com/CS361-2026-Fall-Term/SM2DH2C',
     video: '/Personal-Portfolio/videos/drone-demo.mp4',
     prd: {
       problem: 'Search missions require autonomous drones that can dynamically adapt their search plans based on real-time intelligence from human operators.',
