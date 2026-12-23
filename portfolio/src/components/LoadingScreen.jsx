@@ -159,11 +159,11 @@ export default function LoadingScreen({ darkMode = true, onComplete }) {
         }
         @keyframes dotBounce {
           0%, 100% {
-            transform: translate(-50%, 0);
+            transform: translateY(0);
             animation-timing-function: cubic-bezier(0.28, 0.84, 0.42, 1);
           }
           50% {
-            transform: translate(-50%, -0.22em);
+            transform: translateY(-0.22em);
             animation-timing-function: cubic-bezier(0.55, 0.055, 0.675, 0.19);
           }
         }
@@ -430,7 +430,7 @@ export default function LoadingScreen({ darkMode = true, onComplete }) {
               <span
                 ref={targetDotRef}
                 style={dotLanded ? { animation: 'dotBounce 1.1s infinite' } : undefined}
-                className={`absolute left-1/2 -top-[0.04em] -translate-x-1/2 w-[0.17em] h-[0.17em] rounded-full bg-emerald-400 transition-opacity duration-150 ${
+                className={`absolute inset-x-0 mx-auto top-[0.06em] w-[0.17em] h-[0.17em] rounded-full bg-emerald-400 transition-opacity duration-150 ${
                   dotLanded ? 'opacity-100' : 'opacity-0'
                 }`}
               />
