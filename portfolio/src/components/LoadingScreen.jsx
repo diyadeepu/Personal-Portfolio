@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
+import MagneticWrapper from './MagneticWrapper';
 
 export default function LoadingScreen({ darkMode = true, onComplete }) {
   const [progress, setProgress] = useState(0);
-  // Phases: 'building' -> 'arcing' -> 'diya' -> 'deepu' -> 'ready' -> 'exiting'
+  // Phases: 'building' -> 'arcing' -> 'diya' -> 'deepu' -> 'ready' -> 'splashing' -> 'exiting'
   const [phase, setPhase] = useState('building');
   const [dotPos, setDotPos] = useState(null);
+  const [splashOrigin, setSplashOrigin] = useState({ x: '50%', y: '50%' });
 
   const startDotRef = useRef(null);
   const targetDotRef = useRef(null);
@@ -19,7 +21,7 @@ export default function LoadingScreen({ darkMode = true, onComplete }) {
         }
         return p + 1;
       });
-    }, 28); // 100 steps * 28ms = 2800ms
+    }, 28);
     return () => clearInterval(timer);
   }, []);
 
@@ -49,7 +51,6 @@ export default function LoadingScreen({ darkMode = true, onComplete }) {
       const ctrlX = startX + (endX - startX) * 0.45;
       const ctrlY = Math.min(startY, endY) - 110;
 
-      // Initialize at exact SVG endpoint so there is no flicker
       setDotPos({ x: startX, y: startY, size: 12 });
       setPhase('arcing');
 
@@ -97,20 +98,33 @@ export default function LoadingScreen({ darkMode = true, onComplete }) {
     };
   }, []);
 
-  const handleContinue = () => {
-    if (phase === 'exiting') return;
-    setPhase('exiting');
+  const handleContinue = (e) => {
+    if (phase === 'splashing' || phase === 'exiting') return;
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    setSplashOrigin({
+      x: `${rect.left + rect.width / 2}px`,
+      y: `${rect.top + rect.height / 2}px`,
+    });
+
+    // 1. Expand emerald splash across screen
+    setPhase('splashing');
+
+    // 2. Fade splash out to reveal the main portfolio page
+    setTimeout(() => {
+      setPhase('exiting');
+    }, 520);
+
+    // 3. Unmount loader
     setTimeout(() => {
       onComplete?.();
-    }, 500);
+    }, 1020);
   };
 
-  // Calculate the terminal progress bar visualization
   const totalBlocks = 30;
   const filled = Math.floor((progress / 100) * totalBlocks);
   const bar = '█'.repeat(filled) + '░'.repeat(totalBlocks - filled);
 
-  // Dynamic terminal messages based on progress percentage
   const statusMessages = [
     { time: 0, text: 'resolving dependencies...' },
     { time: 15, text: 'checkout -b feature/ai-syllabus-checker' },
@@ -125,7 +139,6 @@ export default function LoadingScreen({ darkMode = true, onComplete }) {
       .reverse()
       .find((m) => progress >= m.time)?.text || '';
 
-  // The exact coordinates and calculated timing for the commit nodes to pop in
   const commits = [
     { cx: 40, cy: 40, delay: '0.15s', label: 'init portfolio' },
     { cx: 90, cy: 90, delay: '0.7s', label: 'branch: dev' },
@@ -137,29 +150,53 @@ export default function LoadingScreen({ darkMode = true, onComplete }) {
 
   const showPipeline = phase === 'building';
   const showDiya =
-    phase === 'diya' || phase === 'deepu' || phase === 'ready' || phase === 'exiting';
-  const showDeepu = phase === 'deepu' || phase === 'ready' || phase === 'exiting';
-  const showButton = phase === 'ready' || phase === 'exiting';
+    phase === 'diya' ||
+    phase === 'deepu' ||
+    phase === 'ready' ||
+    phase === 'splashing' ||
+    phase === 'exiting';
+  const showDeepu =
+    phase === 'deepu' ||
+    phase === 'ready' ||
+    phase === 'splashing' ||
+    phase === 'exiting';
+  const showButton = phase === 'ready' || phase === 'splashing' || phase === 'exiting';
   const dotLanded = showDiya;
+  const isSplashing = phase === 'splashing' || phase === 'exiting';
 
   return (
     <div
-      className={`fixed inset-0 z-[100000] flex flex-col items-center justify-center p-6 sm:p-12 font-mono overflow-hidden select-none transition-all duration-500 ${
+      className={`fixed inset-0 z-[100000] flex flex-col items-center justify-center p-6 sm:p-12 font-mono overflow-hidden select-none transition-opacity duration-500 ${
         darkMode ? 'bg-[#050505]' : 'bg-slate-100'
-      } ${
-        phase === 'exiting'
-          ? 'opacity-0 scale-105 pointer-events-none'
-          : 'opacity-100 scale-100'
-      }`}
+      } ${phase === 'exiting' ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
     >
       <style>{`
         @keyframes popIn {
           0% { opacity: 0; transform: scale(0.5); }
           100% { opacity: 1; transform: scale(1); }
         }
+        @keyframes greenSplash {
+          0% { transform: translate(-50%, -50%) scale(0); opacity: 0.95; }
+          100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
       `}</style>
 
-      {/* Subtle center radial spotlight that fades in after the git pipeline clears */}
+      {/* GREEN SPLASH OVERLAY */}
+      {isSplashing && (
+        <div
+          className="fixed z-50 rounded-full bg-emerald-400 pointer-events-none"
+          style={{
+            left: splashOrigin.x,
+            top: splashOrigin.y,
+            width: '260vmax',
+            height: '260vmax',
+            boxShadow: '0 0 80px 30px rgba(52, 211, 153, 0.85)',
+            animation: 'greenSplash 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+          }}
+        />
+      )}
+
+      {/* Subtle center radial spotlight */}
       <div
         className={`pointer-events-none fixed inset-0 transition-opacity duration-700 ${
           showPipeline ? 'opacity-0' : 'opacity-100'
@@ -176,10 +213,8 @@ export default function LoadingScreen({ darkMode = true, onComplete }) {
           showPipeline ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
       >
-        {/* 1. THE VISUAL GIT PIPELINE */}
         <div className="w-full max-w-2xl aspect-[4/3] sm:aspect-video relative">
           <svg viewBox="0 0 400 300" className="w-full h-full overflow-visible">
-            {/* Static Background Branch Lines */}
             <g
               fill="none"
               strokeWidth="2"
@@ -190,7 +225,6 @@ export default function LoadingScreen({ darkMode = true, onComplete }) {
               <path d="M 90 100 L 140 120 L 140 180 L 90 200" />
             </g>
 
-            {/* Branch Labels */}
             <g
               fontSize="10"
               className={darkMode ? 'fill-neutral-600' : 'fill-neutral-400'}
@@ -201,7 +235,6 @@ export default function LoadingScreen({ darkMode = true, onComplete }) {
               <text x="140" y="105">feature/ai</text>
             </g>
 
-            {/* Commit Nodes & Text */}
             {commits.map((commit, i) => (
               <g
                 key={i}
@@ -242,10 +275,8 @@ export default function LoadingScreen({ darkMode = true, onComplete }) {
               </g>
             ))}
 
-            {/* Invisible anchor at the exact end of the path (40, 280) */}
             <circle ref={startDotRef} cx="40" cy="280" r="6" fill="transparent" />
 
-            {/* The Traveling Glowing Commit Node */}
             {showPipeline && (
               <circle
                 r="6"
@@ -267,7 +298,6 @@ export default function LoadingScreen({ darkMode = true, onComplete }) {
           </svg>
         </div>
 
-        {/* 2. THE TERMINAL PROGRESS BAR */}
         <div className="w-full max-w-2xl mt-8 text-xs sm:text-sm">
           <div
             className={`mb-2 transition-colors duration-200 ${
@@ -320,7 +350,7 @@ export default function LoadingScreen({ darkMode = true, onComplete }) {
         />
       )}
 
-      {/* PHASE 3: CENTERED "diya deepu" + "Continue to portfolio ->" */}
+      {/* PHASE 3: CENTERED "diya deepu" + MAGNETIC CONTINUE BUTTON */}
       <div className="fixed inset-0 z-20 flex flex-col items-center justify-center px-6 text-center font-sans pointer-events-none">
         <div className="flex flex-col items-center select-none">
           <h1
@@ -350,17 +380,23 @@ export default function LoadingScreen({ darkMode = true, onComplete }) {
           </h1>
         </div>
 
-        <button
-          onClick={handleContinue}
-          className={`mt-9 inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-[#050505] font-medium text-xs sm:text-sm tracking-tight shadow-[0_0_25px_rgba(52,211,153,0.35)] hover:scale-[1.03] active:scale-[0.98] transition-all duration-500 cursor-pointer ${
+        <div
+          className={`mt-9 transition-all duration-500 ${
             showButton
               ? 'opacity-100 translate-y-0 pointer-events-auto'
               : 'opacity-0 translate-y-4 pointer-events-none'
           }`}
         >
-          <span>Continue to portfolio</span>
-          <span>→</span>
-        </button>
+          <MagneticWrapper>
+            <button
+              onClick={handleContinue}
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-emerald-400 hover:bg-emerald-200 text-[#050505] font-semibold text-xs sm:text-sm tracking-tight shadow-[0_0_25px_rgba(52,211,153,0.35)] hover:shadow-[0_0_35px_rgba(167,243,208,0.6)] hover:scale-[1.04] active:scale-[0.97] transition-all duration-300 cursor-pointer"
+            >
+              <span>Continue to portfolio</span>
+              <span>→</span>
+            </button>
+          </MagneticWrapper>
+        </div>
       </div>
     </div>
   );

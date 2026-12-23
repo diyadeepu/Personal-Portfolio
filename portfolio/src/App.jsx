@@ -30,17 +30,14 @@ function App() {
   const [isScanning, setIsScanning] = useState(false);
 
   const handleNavigate = (targetPage, sectionId = null) => {
-    // Prevent spam-clicking during a scan transition
     if (isScanning) return;
 
-    // If we are actually changing pages (e.g. Home -> Contact)
     if (targetPage !== page) {
       setPrevPage(page);
       setPage(targetPage);
       setIsScanning(true);
-      window.scrollTo({ top: 0 }); // Instantly snap to top for the scan
+      window.scrollTo({ top: 0 });
 
-      // Unlock the screen after the 800ms scan completes
       setTimeout(() => {
         setIsScanning(false);
         setPrevPage(null);
@@ -51,7 +48,6 @@ function App() {
         }
       }, 800);
     } else {
-      // If we are already on the page, just scroll smoothly
       if (sectionId) {
         document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
       } else {
@@ -60,7 +56,6 @@ function App() {
     }
   };
 
-  // Extracts page rendering logic so we can render the old and new page simultaneously during a scan
   const renderPageContent = (pageToRender) => {
     switch (pageToRender) {
       case 'contact':
@@ -136,7 +131,6 @@ function App() {
         darkMode ? 'bg-[#050505]' : 'bg-slate-100'
       }`}
     >
-      {/* Dynamic Keyframes for the scanner line and wipe effect */}
       <style>{`
         @keyframes scanDown {
           0% { clip-path: inset(0 0 100% 0); }
@@ -150,7 +144,12 @@ function App() {
         }
       `}</style>
 
-      {isLoading && <LoadingScreen onComplete={() => setIsLoading(false)} />}
+      {isLoading && (
+        <LoadingScreen
+          darkMode={darkMode}
+          onComplete={() => setIsLoading(false)}
+        />
+      )}
 
       <CustomCursor darkMode={darkMode} />
       <NeuralBackground darkMode={darkMode} />
@@ -172,24 +171,21 @@ function App() {
         }`}
       >
         <main className="p-6 md:p-12 flex flex-col items-center gap-12 max-w-5xl mx-auto w-full">
-          {/* Navbar sits outside the scanner so it doesn't get wiped */}
           <Navbar
             activePage={page}
             onNavigate={handleNavigate}
             darkMode={darkMode}
             onToggleTheme={() => setDarkMode(!darkMode)}
+            onOpenCommandPalette={() => setIsPaletteOpen(true)}
           />
 
-          {/* Scanner Container */}
           <div className="relative w-full min-h-[50vh]">
-            {/* The Old Page (Dimmed, grayscale, frozen in background) */}
             {isScanning && prevPage && (
               <div className="absolute top-0 left-0 w-full h-full overflow-hidden opacity-30 grayscale pointer-events-none">
                 {renderPageContent(prevPage)}
               </div>
             )}
 
-            {/* The New Page (Scanning in from top to bottom) */}
             <div
               className={`w-full relative ${
                 isScanning ? 'animate-[scanDown_0.8s_ease-in-out_forwards]' : ''
@@ -198,7 +194,6 @@ function App() {
               {renderPageContent(page)}
             </div>
 
-            {/* The Laser Line */}
             {isScanning && (
               <div
                 className={`absolute left-0 right-0 h-[2px] z-[100] animate-[laserDown_0.8s_ease-in-out_forwards] pointer-events-none ${

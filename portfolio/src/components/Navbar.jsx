@@ -1,4 +1,11 @@
-export default function Navbar({ activePage, activeSection, onNavigate, darkMode, onToggleTheme }) {
+export default function Navbar({
+  activePage,
+  activeSection,
+  onNavigate,
+  darkMode,
+  onToggleTheme,
+  onOpenCommandPalette,
+}) {
   const navItems = [
     { label: 'Home', page: 'home', section: null },
     { label: 'Experience', page: 'home', section: 'experience' },
@@ -49,8 +56,11 @@ export default function Navbar({ activePage, activeSection, onNavigate, darkMode
 
         {/* Command Palette Trigger Button */}
         <button
-          onClick={() => window.dispatchEvent(new CustomEvent('open-command-palette'))}
-          className={`hidden sm:flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-mono transition-all border shadow-sm ${
+          onClick={() => {
+            onOpenCommandPalette?.();
+            window.dispatchEvent(new CustomEvent('open-command-palette'));
+          }}
+          className={`hidden sm:flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-mono transition-all border shadow-sm cursor-pointer ${
             darkMode
               ? 'border-neutral-700 bg-neutral-900/50 text-neutral-400 hover:text-emerald-400 hover:border-emerald-500/50 hover:bg-emerald-500/10'
               : 'border-neutral-300 bg-neutral-50 text-neutral-500 hover:text-emerald-600 hover:border-emerald-400/50 hover:bg-emerald-50'
