@@ -1,7 +1,11 @@
 import { useState, useEffect } from 'react';
 import MagneticWrapper from './MagneticWrapper';
 
-export default function HeroTerminal({ onContactClick, darkMode, startTyping }) {
+export default function HeroTerminal({
+  onContactClick,
+  darkMode,
+  startTyping,
+}) {
   const subtitleText =
     'CS + Business @ Oregon State University, Honors College | September 2025 – June 2028';
   const [displayedText, setDisplayedText] = useState('');

@@ -18,11 +18,11 @@ import CopyFeedback from './components/CopyFeedback';
 import ExternalLinkModal from './components/ExternalLinkModal';
 import ScrollProgress from './components/ScrollProgress';
 import NeuralBackground from './components/NeuralBackground';
-import AIAssistantWidget from './components/AIAssistantWidget';
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [darkMode, setDarkMode] = useState(true);
+  const [isPaletteOpen, setIsPaletteOpen] = useState(false);
 
   // Navigation & Scanner State
   const [page, setPage] = useState('home');
@@ -80,11 +80,14 @@ function App() {
       default:
         return (
           <div className="flex flex-col items-center gap-12 w-full">
-            <HeroTerminal
-              darkMode={darkMode}
-              onContactClick={() => handleNavigate('contact')}
-              startTyping={true}
-            />
+            <div id="hero" className="w-full flex justify-center">
+              <HeroTerminal
+                darkMode={darkMode}
+                onContactClick={() => handleNavigate('contact')}
+                onOpenCommandPalette={() => setIsPaletteOpen(true)}
+                startTyping={true}
+              />
+            </div>
 
             <div id="techstack" className="w-full">
               <ScrollHighlight darkMode={darkMode}>
@@ -154,9 +157,10 @@ function App() {
       <ScrollProgress darkMode={darkMode} />
       <CopyFeedback darkMode={darkMode} />
       <ExternalLinkModal darkMode={darkMode} />
-      <AIAssistantWidget darkMode={darkMode} />
 
       <CommandPalette
+        isOpen={isPaletteOpen}
+        setIsOpen={setIsPaletteOpen}
         onNavigate={handleNavigate}
         darkMode={darkMode}
         onToggleTheme={() => setDarkMode(!darkMode)}
