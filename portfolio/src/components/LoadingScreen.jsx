@@ -3,10 +3,9 @@ import MagneticWrapper from './MagneticWrapper';
 
 export default function LoadingScreen({ darkMode = true, onComplete }) {
   const [progress, setProgress] = useState(0);
-  // Phases: 'building' -> 'arcing' -> 'diya' -> 'deepu' -> 'ready' -> 'splashing' -> 'exiting'
+  // Phases: 'building' -> 'arcing' -> 'diya' -> 'deepu' -> 'ready' -> 'splashing'
   const [phase, setPhase] = useState('building');
   const [dotPos, setDotPos] = useState(null);
-  const [splashOrigin, setSplashOrigin] = useState({ x: '50%', y: '50%' });
 
   const startDotRef = useRef(null);
   const targetDotRef = useRef(null);
@@ -98,27 +97,14 @@ export default function LoadingScreen({ darkMode = true, onComplete }) {
     };
   }, []);
 
-  const handleContinue = (e) => {
-    if (phase === 'splashing' || phase === 'exiting') return;
-
-    const rect = e.currentTarget.getBoundingClientRect();
-    setSplashOrigin({
-      x: `${rect.left + rect.width / 2}px`,
-      y: `${rect.top + rect.height / 2}px`,
-    });
-
-    // 1. Expand emerald splash across screen
+  const handleContinue = () => {
+    if (phase === 'splashing') return;
     setPhase('splashing');
 
-    // 2. Fade splash out to reveal the main portfolio page
-    setTimeout(() => {
-      setPhase('exiting');
-    }, 520);
-
-    // 3. Unmount loader
+    // Unmount once the ripple waves finish expanding across the viewport
     setTimeout(() => {
       onComplete?.();
-    }, 1020);
+    }, 900);
   };
 
   const totalBlocks = 30;
@@ -149,57 +135,111 @@ export default function LoadingScreen({ darkMode = true, onComplete }) {
   ];
 
   const showPipeline = phase === 'building';
-  const showDiya =
-    phase === 'diya' ||
-    phase === 'deepu' ||
-    phase === 'ready' ||
-    phase === 'splashing' ||
-    phase === 'exiting';
-  const showDeepu =
-    phase === 'deepu' ||
-    phase === 'ready' ||
-    phase === 'splashing' ||
-    phase === 'exiting';
-  const showButton = phase === 'ready' || phase === 'splashing' || phase === 'exiting';
+  const showDiya = phase === 'diya' || phase === 'deepu' || phase === 'ready';
+  const showDeepu = phase === 'deepu' || phase === 'ready';
+  const showButton = phase === 'ready';
   const dotLanded = showDiya;
-  const isSplashing = phase === 'splashing' || phase === 'exiting';
+  const isSplashing = phase === 'splashing';
 
   return (
     <div
-      className={`fixed inset-0 z-[100000] flex flex-col items-center justify-center p-6 sm:p-12 font-mono overflow-hidden select-none transition-opacity duration-500 ${
-        darkMode ? 'bg-[#050505]' : 'bg-slate-100'
-      } ${phase === 'exiting' ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
+      className={`fixed inset-0 z-[100000] flex flex-col items-center justify-center p-6 sm:p-12 font-mono overflow-hidden select-none ${
+        isSplashing ? 'pointer-events-none' : ''
+      }`}
     >
       <style>{`
         @keyframes popIn {
           0% { opacity: 0; transform: scale(0.5); }
           100% { opacity: 1; transform: scale(1); }
         }
-        @keyframes greenSplash {
-          0% { transform: translate(-50%, -50%) scale(0); opacity: 0.95; }
-          100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        @keyframes rippleWave {
+          0% {
+            transform: translate(-50%, -50%) scale(0.02);
+            opacity: 0.95;
+          }
+          55% {
+            opacity: 0.55;
+          }
+          100% {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 0;
+          }
+        }
+        @keyframes centerFlash {
+          0% {
+            transform: translate(-50%, -50%) scale(0.1);
+            opacity: 0.7;
+          }
+          100% {
+            transform: translate(-50%, -50%) scale(1.2);
+            opacity: 0;
+          }
         }
       `}</style>
 
-      {/* GREEN SPLASH OVERLAY */}
+      {/* BACKGROUND BACKDROP (fades out cleanly as the ripple expands) */}
+      <div
+        className={`fixed inset-0 transition-opacity duration-700 ease-out ${
+          darkMode ? 'bg-[#050505]' : 'bg-slate-100'
+        } ${isSplashing ? 'opacity-0' : 'opacity-100'}`}
+      />
+
+      {/* GREEN SPLASH RIPPLES FROM CENTER */}
       {isSplashing && (
-        <div
-          className="fixed z-50 rounded-full bg-emerald-400 pointer-events-none"
-          style={{
-            left: splashOrigin.x,
-            top: splashOrigin.y,
-            width: '260vmax',
-            height: '260vmax',
-            boxShadow: '0 0 80px 30px rgba(52, 211, 153, 0.85)',
-            animation: 'greenSplash 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards',
-          }}
-        />
+        <div className="fixed inset-0 z-50 pointer-events-none overflow-hidden">
+          {/* Soft center burst glow */}
+          <div
+            className="fixed left-1/2 top-1/2 rounded-full"
+            style={{
+              width: '70vmax',
+              height: '70vmax',
+              background:
+                'radial-gradient(circle, rgba(52, 211, 153, 0.35) 0%, rgba(52, 211, 153, 0) 70%)',
+              animation: 'centerFlash 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            }}
+          />
+
+          {/* Ripple Ring 1 (Primary Shockwave) */}
+          <div
+            className="fixed left-1/2 top-1/2 rounded-full border-[3px] border-emerald-400"
+            style={{
+              width: '180vmax',
+              height: '180vmax',
+              boxShadow:
+                '0 0 35px 6px rgba(52, 211, 153, 0.55), inset 0 0 35px 6px rgba(52, 211, 153, 0.35)',
+              animation: 'rippleWave 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            }}
+          />
+
+          {/* Ripple Ring 2 (Mid Wave) */}
+          <div
+            className="fixed left-1/2 top-1/2 rounded-full border-2 border-emerald-300/80"
+            style={{
+              width: '165vmax',
+              height: '165vmax',
+              boxShadow: '0 0 24px 3px rgba(52, 211, 153, 0.4)',
+              opacity: 0,
+              animation: 'rippleWave 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards',
+            }}
+          />
+
+          {/* Ripple Ring 3 (Trailing Echo) */}
+          <div
+            className="fixed left-1/2 top-1/2 rounded-full border border-emerald-400/60"
+            style={{
+              width: '150vmax',
+              height: '150vmax',
+              opacity: 0,
+              animation: 'rippleWave 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards',
+            }}
+          />
+        </div>
       )}
 
       {/* Subtle center radial spotlight */}
       <div
         className={`pointer-events-none fixed inset-0 transition-opacity duration-700 ${
-          showPipeline ? 'opacity-0' : 'opacity-100'
+          showPipeline || isSplashing ? 'opacity-0' : 'opacity-100'
         }`}
         style={{
           background:
@@ -209,7 +249,7 @@ export default function LoadingScreen({ darkMode = true, onComplete }) {
 
       {/* PHASE 1: ORIGINAL GIT PIPELINE + YARN BUILD */}
       <div
-        className={`w-full flex flex-col items-center justify-center transition-opacity duration-500 ${
+        className={`relative z-10 w-full flex flex-col items-center justify-center transition-opacity duration-500 ${
           showPipeline ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
       >
@@ -351,7 +391,11 @@ export default function LoadingScreen({ darkMode = true, onComplete }) {
       )}
 
       {/* PHASE 3: CENTERED "diya deepu" + MAGNETIC CONTINUE BUTTON */}
-      <div className="fixed inset-0 z-20 flex flex-col items-center justify-center px-6 text-center font-sans pointer-events-none">
+      <div
+        className={`fixed inset-0 z-20 flex flex-col items-center justify-center px-6 text-center font-sans pointer-events-none transition-all duration-500 ${
+          isSplashing ? 'opacity-0 scale-110' : 'opacity-100 scale-100'
+        }`}
+      >
         <div className="flex flex-col items-center select-none">
           <h1
             className={`text-6xl sm:text-7xl md:text-8xl font-extrabold tracking-tight leading-[0.9] text-emerald-400 transition-all duration-500 ${
