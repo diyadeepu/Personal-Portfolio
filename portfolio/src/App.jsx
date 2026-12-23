@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Navbar from './components/Navbar';
 import HeroTerminal from './components/HeroTerminal';
 import TechStack from './components/TechStack';
@@ -29,18 +29,6 @@ function App() {
   const [prevPage, setPrevPage] = useState(null);
   const [isScanning, setIsScanning] = useState(false);
 
-// 1. Delete this useEffect:
-// useEffect(() => {
-//   const timer = setTimeout(() => {
-//     setIsLoading(false);
-//   }, 3000);
-//   return () => clearTimeout(timer);
-// }, []);
-
-    // 2. Update the loading check:
-    if (isLoading) {
-      return <LoadingScreen onComplete={() => setIsLoading(false)} />;
-    }
   const handleNavigate = (targetPage, sectionId = null) => {
     // Prevent spam-clicking during a scan transition
     if (isScanning) return;
@@ -80,7 +68,13 @@ function App() {
       case 'coursework':
         return <Coursework darkMode={darkMode} onBack={() => handleNavigate('home')} />;
       case 'help':
-        return <HelpTerminal darkMode={darkMode} onNavigate={handleNavigate} onBack={() => handleNavigate('home')} />;
+        return (
+          <HelpTerminal
+            darkMode={darkMode}
+            onNavigate={handleNavigate}
+            onBack={() => handleNavigate('home')}
+          />
+        );
       case 'home':
       default:
         return (
@@ -89,8 +83,7 @@ function App() {
               <HeroTerminal
                 darkMode={darkMode}
                 onContactClick={() => handleNavigate('contact')}
-                onOpenCommandPalette={() => setIsPaletteOpen(true)}
-                startTyping={true}
+                startTyping={!isLoading}
               />
             </div>
 
@@ -137,12 +130,12 @@ function App() {
     }
   };
 
-  if (isLoading) {
-    return <LoadingScreen darkMode={darkMode} />;
-  }
-
   return (
-    <div className={`relative min-h-screen w-full overflow-x-hidden cursor-none selection:bg-emerald-500 selection:text-black transition-colors duration-500 ${darkMode ? 'bg-[#050505]' : 'bg-slate-100'}`}>
+    <div
+      className={`relative min-h-screen w-full overflow-x-hidden cursor-none selection:bg-emerald-500 selection:text-black transition-colors duration-500 ${
+        darkMode ? 'bg-[#050505]' : 'bg-slate-100'
+      }`}
+    >
       {/* Dynamic Keyframes for the scanner line and wipe effect */}
       <style>{`
         @keyframes scanDown {
@@ -156,6 +149,8 @@ function App() {
           100% { top: 100%; opacity: 0; }
         }
       `}</style>
+
+      {isLoading && <LoadingScreen onComplete={() => setIsLoading(false)} />}
 
       <CustomCursor darkMode={darkMode} />
       <NeuralBackground darkMode={darkMode} />
@@ -195,7 +190,11 @@ function App() {
             )}
 
             {/* The New Page (Scanning in from top to bottom) */}
-            <div className={`w-full relative ${isScanning ? 'animate-[scanDown_0.8s_ease-in-out_forwards]' : ''}`}>
+            <div
+              className={`w-full relative ${
+                isScanning ? 'animate-[scanDown_0.8s_ease-in-out_forwards]' : ''
+              }`}
+            >
               {renderPageContent(page)}
             </div>
 
