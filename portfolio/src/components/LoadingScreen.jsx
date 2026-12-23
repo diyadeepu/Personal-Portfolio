@@ -143,7 +143,7 @@ export default function LoadingScreen({ darkMode = true, onComplete }) {
 
   return (
     <div
-      className={`fixed inset-0 z-[100000] flex flex-col items-center justify-center p-6 sm:p-12 font-mono overflow-hidden select-none ${
+      className={`fixed inset-0 z-[100000] flex flex-col items-center justify-center p-6 sm:p-12 font-mono overflow-hidden select-none cursor-none ${
         isDissolving ? 'pointer-events-none' : ''
       }`}
     >
@@ -446,7 +446,7 @@ export default function LoadingScreen({ darkMode = true, onComplete }) {
           <MagneticWrapper>
             <button
               onClick={handleContinue}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-emerald-400 hover:bg-emerald-200 text-[#050505] font-semibold text-xs sm:text-sm tracking-tight shadow-[0_0_25px_rgba(52,211,153,0.35)] hover:shadow-[0_0_35px_rgba(167,243,208,0.6)] hover:scale-[1.04] active:scale-[0.97] transition-all duration-300 cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-emerald-400 hover:bg-emerald-200 text-[#050505] font-semibold text-xs sm:text-sm tracking-tight shadow-[0_0_25px_rgba(52,211,153,0.35)] hover:shadow-[0_0_35px_rgba(167,243,208,0.6)] hover:scale-[1.04] active:scale-[0.97] transition-all duration-300 cursor-none"
             >
               <span>Continue to portfolio</span>
               <span>→</span>

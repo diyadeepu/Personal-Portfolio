@@ -144,6 +144,11 @@ function App() {
         }
       `}</style>
 
+      {/* Keeps CustomCursor on top of LoadingScreen and CommandPalette */}
+      <div className="fixed inset-0 pointer-events-none z-[999999]">
+        <CustomCursor darkMode={darkMode} />
+      </div>
+
       {isLoading && (
         <LoadingScreen
           darkMode={darkMode}
@@ -151,7 +156,6 @@ function App() {
         />
       )}
 
-      <CustomCursor darkMode={darkMode} />
       <NeuralBackground darkMode={darkMode} />
       <ScrollProgress darkMode={darkMode} />
       <CopyFeedback darkMode={darkMode} />
