@@ -29,13 +29,18 @@ function App() {
   const [prevPage, setPrevPage] = useState(null);
   const [isScanning, setIsScanning] = useState(false);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 3000);
-    return () => clearTimeout(timer);
-  }, []);
+// 1. Delete this useEffect:
+// useEffect(() => {
+//   const timer = setTimeout(() => {
+//     setIsLoading(false);
+//   }, 3000);
+//   return () => clearTimeout(timer);
+// }, []);
 
+    // 2. Update the loading check:
+    if (isLoading) {
+      return <LoadingScreen onComplete={() => setIsLoading(false)} />;
+    }
   const handleNavigate = (targetPage, sectionId = null) => {
     // Prevent spam-clicking during a scan transition
     if (isScanning) return;
