@@ -3,7 +3,7 @@ import MagneticWrapper from './MagneticWrapper';
 
 export default function LoadingScreen({ darkMode = true, onComplete }) {
   const [progress, setProgress] = useState(0);
-  // Phases: 'building' -> 'arcing' -> 'diya' -> 'deepu' -> 'ready' -> 'splashing'
+  // Phases: 'building' -> 'arcing' -> 'diya' -> 'deepu' -> 'ready' -> 'dissolving'
   const [phase, setPhase] = useState('building');
   const [dotPos, setDotPos] = useState(null);
 
@@ -98,13 +98,13 @@ export default function LoadingScreen({ darkMode = true, onComplete }) {
   }, []);
 
   const handleContinue = () => {
-    if (phase === 'splashing') return;
-    setPhase('splashing');
+    if (phase === 'dissolving') return;
+    setPhase('dissolving');
 
-    // Unmount once the ripple waves finish expanding across the viewport
+    // Unmount once the ink dissolve finishes clearing the viewport
     setTimeout(() => {
       onComplete?.();
-    }, 900);
+    }, 1150);
   };
 
   const totalBlocks = 30;
@@ -139,98 +139,108 @@ export default function LoadingScreen({ darkMode = true, onComplete }) {
   const showDeepu = phase === 'deepu' || phase === 'ready';
   const showButton = phase === 'ready';
   const dotLanded = showDiya;
-  const isSplashing = phase === 'splashing';
+  const isDissolving = phase === 'dissolving';
 
   return (
     <div
       className={`fixed inset-0 z-[100000] flex flex-col items-center justify-center p-6 sm:p-12 font-mono overflow-hidden select-none ${
-        isSplashing ? 'pointer-events-none' : ''
+        isDissolving ? 'pointer-events-none' : ''
       }`}
     >
       <style>{`
+        @property --ink-clear {
+          syntax: '<percentage>';
+          inherits: false;
+          initial-value: -35%;
+        }
         @keyframes popIn {
           0% { opacity: 0; transform: scale(0.5); }
           100% { opacity: 1; transform: scale(1); }
         }
-        @keyframes rippleWave {
+        @keyframes inkBackdropDissolve {
           0% {
-            transform: translate(-50%, -50%) scale(0.02);
-            opacity: 0.95;
+            --ink-clear: -35%;
+            opacity: 1;
           }
-          55% {
-            opacity: 0.55;
+          65% {
+            opacity: 0.92;
           }
           100% {
-            transform: translate(-50%, -50%) scale(1);
+            --ink-clear: 120%;
             opacity: 0;
           }
         }
-        @keyframes centerFlash {
+        @keyframes inkPlumePrimary {
           0% {
-            transform: translate(-50%, -50%) scale(0.1);
-            opacity: 0.7;
+            transform: translate(-50%, -50%) scale(0.35) rotate(0deg);
+            opacity: 0.55;
+            filter: blur(28px);
           }
           100% {
-            transform: translate(-50%, -50%) scale(1.2);
+            transform: translate(-50%, -50%) scale(2.1) rotate(12deg);
             opacity: 0;
+            filter: blur(72px);
           }
+        }
+        @keyframes inkPlumeSecondary {
+          0% {
+            transform: translate(-50%, -50%) scale(0.25) rotate(0deg);
+            opacity: 0.4;
+            filter: blur(22px);
+          }
+          100% {
+            transform: translate(-50%, -50%) scale(2.4) rotate(-15deg);
+            opacity: 0;
+            filter: blur(84px);
+          }
+        }
+        .ink-mask-active {
+          -webkit-mask-image: radial-gradient(
+            circle at 50% 50%,
+            transparent var(--ink-clear),
+            rgba(0, 0, 0, 0.45) calc(var(--ink-clear) + 18%),
+            black calc(var(--ink-clear) + 35%)
+          );
+          mask-image: radial-gradient(
+            circle at 50% 50%,
+            transparent var(--ink-clear),
+            rgba(0, 0, 0, 0.45) calc(var(--ink-clear) + 18%),
+            black calc(var(--ink-clear) + 35%)
+          );
+          animation: inkBackdropDissolve 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
       `}</style>
 
-      {/* BACKGROUND BACKDROP (fades out cleanly as the ripple expands) */}
+      {/* BACKGROUND BACKDROP (Thins & spreads outward like ink diluting in clear water) */}
       <div
-        className={`fixed inset-0 transition-opacity duration-700 ease-out ${
+        className={`fixed inset-0 ${
           darkMode ? 'bg-[#050505]' : 'bg-slate-100'
-        } ${isSplashing ? 'opacity-0' : 'opacity-100'}`}
+        } ${isDissolving ? 'ink-mask-active' : ''}`}
       />
 
-      {/* GREEN SPLASH RIPPLES FROM CENTER */}
-      {isSplashing && (
-        <div className="fixed inset-0 z-50 pointer-events-none overflow-hidden">
-          {/* Soft center burst glow */}
+      {/* DIFFUSING INK PLUMES (Organic translucent wisps dispersing outward) */}
+      {isDissolving && (
+        <div className="fixed inset-0 z-40 pointer-events-none overflow-hidden">
           <div
-            className="fixed left-1/2 top-1/2 rounded-full"
+            className="fixed left-1/2 top-1/2 rounded-[45%_55%_52%_48%/48%_44%_56%_52%]"
             style={{
-              width: '70vmax',
-              height: '70vmax',
-              background:
-                'radial-gradient(circle, rgba(52, 211, 153, 0.35) 0%, rgba(52, 211, 153, 0) 70%)',
-              animation: 'centerFlash 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+              width: '75vmax',
+              height: '75vmax',
+              background: darkMode
+                ? 'radial-gradient(circle, rgba(52, 211, 153, 0.22) 0%, rgba(16, 185, 129, 0.1) 38%, rgba(5, 5, 5, 0) 72%)'
+                : 'radial-gradient(circle, rgba(16, 185, 129, 0.2) 0%, rgba(52, 211, 153, 0.08) 40%, rgba(241, 245, 249, 0) 72%)',
+              animation: 'inkPlumePrimary 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards',
             }}
           />
-
-          {/* Ripple Ring 1 (Primary Shockwave) */}
           <div
-            className="fixed left-1/2 top-1/2 rounded-full border-[3px] border-emerald-400"
+            className="fixed left-1/2 top-1/2 rounded-[54%_46%_44%_56%/55%_50%_50%_45%]"
             style={{
-              width: '180vmax',
-              height: '180vmax',
-              boxShadow:
-                '0 0 35px 6px rgba(52, 211, 153, 0.55), inset 0 0 35px 6px rgba(52, 211, 153, 0.35)',
-              animation: 'rippleWave 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-            }}
-          />
-
-          {/* Ripple Ring 2 (Mid Wave) */}
-          <div
-            className="fixed left-1/2 top-1/2 rounded-full border-2 border-emerald-300/80"
-            style={{
-              width: '165vmax',
-              height: '165vmax',
-              boxShadow: '0 0 24px 3px rgba(52, 211, 153, 0.4)',
-              opacity: 0,
-              animation: 'rippleWave 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards',
-            }}
-          />
-
-          {/* Ripple Ring 3 (Trailing Echo) */}
-          <div
-            className="fixed left-1/2 top-1/2 rounded-full border border-emerald-400/60"
-            style={{
-              width: '150vmax',
-              height: '150vmax',
-              opacity: 0,
-              animation: 'rippleWave 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards',
+              width: '65vmax',
+              height: '65vmax',
+              background: darkMode
+                ? 'radial-gradient(circle, rgba(16, 185, 129, 0.16) 0%, rgba(5, 5, 5, 0.35) 45%, rgba(5, 5, 5, 0) 75%)'
+                : 'radial-gradient(circle, rgba(52, 211, 153, 0.16) 0%, rgba(226, 232, 240, 0.3) 45%, rgba(241, 245, 249, 0) 75%)',
+              animation: 'inkPlumeSecondary 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.06s forwards',
             }}
           />
         </div>
@@ -239,7 +249,7 @@ export default function LoadingScreen({ darkMode = true, onComplete }) {
       {/* Subtle center radial spotlight */}
       <div
         className={`pointer-events-none fixed inset-0 transition-opacity duration-700 ${
-          showPipeline || isSplashing ? 'opacity-0' : 'opacity-100'
+          showPipeline || isDissolving ? 'opacity-0' : 'opacity-100'
         }`}
         style={{
           background:
@@ -392,8 +402,10 @@ export default function LoadingScreen({ darkMode = true, onComplete }) {
 
       {/* PHASE 3: CENTERED "diya deepu" + MAGNETIC CONTINUE BUTTON */}
       <div
-        className={`fixed inset-0 z-20 flex flex-col items-center justify-center px-6 text-center font-sans pointer-events-none transition-all duration-500 ${
-          isSplashing ? 'opacity-0 scale-110' : 'opacity-100 scale-100'
+        className={`fixed inset-0 z-20 flex flex-col items-center justify-center px-6 text-center font-sans pointer-events-none transition-all duration-700 ease-out ${
+          isDissolving
+            ? 'opacity-0 scale-110 blur-xl'
+            : 'opacity-100 scale-100 blur-0'
         }`}
       >
         <div className="flex flex-col items-center select-none">
